@@ -1,0 +1,41 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: restaurant-service
+  datasource:
+    # Only this service's own database: no other service can read or join these tables.
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5432}/restaurant_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  jwt:
+    # Must be the same value in every service (customer-service signs, the others verify). Min. 32 characters.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789abcdef}
+  seed:
+    enabled: true
+
+eureka:
+  client:
+    service-url:
+      # Where the registry is. The service registers its own address here and looks up the others by name.
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    # Register the container IP address instead of its random host name, so other containers can reach it.
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
