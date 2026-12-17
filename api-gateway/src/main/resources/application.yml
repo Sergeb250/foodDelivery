@@ -1,0 +1,111 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      # Stores the rate limiter's token buckets.
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            # Give up on a service that does not accept the connection within 2 s or answer within 8 s.
+            connect-timeout: 2000
+            response-timeout: 8s
+          routes:
+            # Order placement first: routes are checked top to bottom, and this one adds the rate limiter.
+            - id: order-placement
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders
+                - Method=POST
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    # Each user gets a bucket of 5 requests, refilled with 1 per second. Over the limit -> 429.
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 5
+                    key-resolver: "#{@userKeyResolver}"
+                # Same circuit name as the order-service route below: both share one circuit breaker.
+                - name: CircuitBreaker
+                  args:
+                    name: order-service
+                    fallbackUri: forward:/fallback/order-service
+            # lb:// = ask Eureka for the service's instances and load-balance between them.
+            # CircuitBreaker: if the service cannot be reached, the client gets a 503 from FallbackController.
+            - id: customer-service
+              uri: lb://customer-service
+              predicates:
+                - Path=/api/customers/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: customer-service
+                    fallbackUri: forward:/fallback/customer-service
+            - id: restaurant-service
+              uri: lb://restaurant-service
+              predicates:
+                - Path=/api/restaurants/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: restaurant-service
+                    fallbackUri: forward:/fallback/restaurant-service
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: order-service
+                    fallbackUri: forward:/fallback/order-service
+            - id: delivery-service
+              uri: lb://delivery-service
+              predicates:
+                - Path=/api/deliveries/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: delivery-service
+                    fallbackUri: forward:/fallback/delivery-service
+            # /internal/** is not routed: those endpoints are only for calls between services.
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  timelimiter:
+    configs:
+      default:
+        # Must be longer than the 8 s response-timeout above (the default is only 1 s).
+        timeout-duration: 10s
+
+app:
+  jwt:
+    # Same secret as customer-service, which signs the tokens.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789abcdef}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers

@@ -1,0 +1,10 @@
+# Active inside docker compose. Container names instead of localhost.
+spring:
+  data:
+    redis:
+      host: redis
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka
