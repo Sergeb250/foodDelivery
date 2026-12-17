@@ -1,0 +1,24 @@
+server:
+  port: ${SERVER_PORT:8761}
+
+spring:
+  application:
+    name: eureka-server
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # This is the registry itself: it does not register with, or fetch from, another registry.
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    # Self-preservation keeps dead instances listed when many stop at once. With a handful of local services
+    # that only hides stopped ones, so it is off.
+    enable-self-preservation: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
