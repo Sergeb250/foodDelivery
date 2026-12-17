@@ -1,0 +1,90 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: delivery-service
+  datasource:
+    # Only this service's own database: no other service can read or join these tables.
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5432}/delivery_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        # A message that still fails after the last retry is rejected without requeue -> dead letter queue.
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+          multiplier: 2
+  cloud:
+    circuitbreaker:
+      resilience4j:
+        # Run the call on the caller's thread, so FeignConfig can still read and forward the user's token.
+        disable-thread-pool: true
+    openfeign:
+      circuitbreaker:
+        # Wraps every Feign client in a Resilience4j circuit breaker and uses its fallbackFactory on failure.
+        enabled: true
+      client:
+        config:
+          default:
+            # Fail fast when another service is down or slow, instead of hanging the caller.
+            connect-timeout: 2000
+            read-timeout: 5000
+
+app:
+  jwt:
+    # Must be the same value in every service (customer-service signs, the others verify). Min. 32 characters.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789abcdef}
+  notification:
+    simulated-delay-ms: 400
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        # Look at the last 10 calls (once at least 5 were made). If half or more failed, open the circuit.
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        # Open: every call fails at once (fallback, no network call) for 10 s, then half-open lets 3 test calls through.
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        # A clear "no" from the other service (404, 400, 403) means it is working: not counted as a failure.
+        ignore-exceptions:
+          - com.fooddelivery.delivery.exception.ResourceNotFoundException
+          - com.fooddelivery.delivery.exception.BadRequestException
+          - org.springframework.security.access.AccessDeniedException
+
+eureka:
+  client:
+    service-url:
+      # Where the registry is. The service registers its own address here and looks up the others by name.
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    # Register the container IP address instead of its random host name, so other containers can reach it.
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # circuitbreakers: state of each circuit; circuitbreakerevents: its recent successes, failures and state changes.
+        include: health,info,circuitbreakers,circuitbreakerevents
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
