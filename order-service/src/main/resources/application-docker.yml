@@ -1,0 +1,12 @@
+# Active inside docker compose (SPRING_PROFILES_ACTIVE=docker). Only the values that differ from application.yml.
+spring:
+  datasource:
+    # "postgres" is the compose service name: Docker's network resolves it to the database container.
+    url: jdbc:postgresql://postgres:5432/order_db
+  rabbitmq:
+    host: rabbitmq
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka
