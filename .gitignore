@@ -1,0 +1,22 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Environment / secrets
+.env
+
+# Private study notes (not pushed)
+explained/
+
+# OS
+.DS_Store
+Thumbs.db
