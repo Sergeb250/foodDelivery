@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="700" viewBox="0 0 1240 700" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="d" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker>
+  </defs>
+  <rect width="1240" height="700" fill="#ffffff"/>
+  <text x="620" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#222">Database per service: ERD after decomposition</text>
+  <text x="620" y="54" text-anchor="middle" font-size="13" fill="#555">Solid lines = real foreign keys (inside one database). Red ⇢ = plain ID column (no FK), checked through the owning service's API.</text>
+
+  <!-- customer_db -->
+  <rect x="20" y="75" width="280" height="420" rx="12" fill="#f5faff" stroke="#1e88e5" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="160" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#0d47a1">customer_db</text>
+  <rect x="40" y="110" width="240" height="26" fill="#1e88e5"/><text x="50" y="128" fill="#fff" font-weight="700">customers</text>
+  <rect x="40" y="136" width="240" height="250" fill="#fff" stroke="#1e88e5"/>
+  <g><text x="50" y="156">PK  id  bigint</text><text x="50" y="176">username  varchar(50) unique</text><text x="50" y="196">email  varchar(120) unique</text><text x="50" y="216">password  (BCrypt)</text><text x="50" y="236">first_name, last_name</text><text x="50" y="256">phone</text><text x="50" y="276">delivery_address</text><text x="50" y="296">city</text><text x="50" y="316">role  CUSTOMER | RESTAURANT_OWNER</text><text x="50" y="332">        | DRIVER | ADMIN</text><text x="50" y="352">created_at</text></g>
+
+  <!-- restaurant_db -->
+  <rect x="320" y="75" width="290" height="560" rx="12" fill="#f6fbf6" stroke="#43a047" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="465" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#1b5e20">restaurant_db</text>
+  <rect x="340" y="110" width="250" height="26" fill="#43a047"/><text x="350" y="128" fill="#fff" font-weight="700">restaurants</text>
+  <rect x="340" y="136" width="250" height="230" fill="#fff" stroke="#43a047"/>
+  <g><text x="350" y="156">PK  id  bigint</text><text x="350" y="176">name, description</text><text x="350" y="196">cuisine_type</text><text x="350" y="216">address, city, phone</text><text x="350" y="236">active  boolean</text><text x="350" y="256">estimated_delivery_minutes</text><text x="350" y="276" fill="#c62828" font-weight="700">owner_id ⇢ customer-service</text><text x="350" y="296">created_at</text></g>
+  <rect x="340" y="420" width="250" height="26" fill="#43a047"/><text x="350" y="438" fill="#fff" font-weight="700">menu_items</text>
+  <rect x="340" y="446" width="250" height="160" fill="#fff" stroke="#43a047"/>
+  <g><text x="350" y="466">PK  id  bigint</text><text x="350" y="486" font-weight="700">FK  restaurant_id → restaurants.id</text><text x="350" y="506">name, description</text><text x="350" y="526">price  numeric(10,2)</text><text x="350" y="546">category</text><text x="350" y="566">available  boolean</text></g>
+  <line x1="465" y1="366" x2="465" y2="420" stroke="#2e7d32" stroke-width="2"/>
+  <text x="472" y="398" fill="#2e7d32">1 : N</text>
+
+  <!-- order_db -->
+  <rect x="630" y="75" width="290" height="600" rx="12" fill="#fbf6fc" stroke="#8e24aa" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="775" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#4a148c">order_db</text>
+  <rect x="650" y="110" width="250" height="26" fill="#8e24aa"/><text x="660" y="128" fill="#fff" font-weight="700">orders</text>
+  <rect x="650" y="136" width="250" height="250" fill="#fff" stroke="#8e24aa"/>
+  <g><text x="660" y="156">PK  id  bigint</text><text x="660" y="176" fill="#c62828" font-weight="700">customer_id ⇢ customer-service</text><text x="660" y="196" fill="#c62828" font-weight="700">restaurant_id ⇢ restaurant-service</text><text x="660" y="216" fill="#6a1b9a">customer_name, restaurant_name</text><text x="660" y="236" fill="#6a1b9a">restaurant_owner_id  (copied)</text><text x="660" y="256">status  PLACED … DELIVERED | CANCELLED</text><text x="660" y="276">total_amount, delivery_address</text><text x="660" y="296">special_instructions</text><text x="660" y="316" fill="#6a1b9a">delivery_id, delivery_status,</text><text x="660" y="336" fill="#6a1b9a">driver_id, driver_name (from delivery)</text><text x="660" y="356">created_at, updated_at</text></g>
+  <rect x="650" y="440" width="250" height="26" fill="#8e24aa"/><text x="660" y="458" fill="#fff" font-weight="700">order_items</text>
+  <rect x="650" y="466" width="250" height="180" fill="#fff" stroke="#8e24aa"/>
+  <g><text x="660" y="486">PK  id  bigint</text><text x="660" y="506" font-weight="700">FK  order_id → orders.id</text><text x="660" y="526" fill="#c62828" font-weight="700">menu_item_id ⇢ restaurant-service</text><text x="660" y="546" fill="#6a1b9a">menu_item_name  (snapshot)</text><text x="660" y="566">quantity</text><text x="660" y="586" fill="#6a1b9a">unit_price  (snapshot)</text><text x="660" y="606">subtotal</text></g>
+  <line x1="775" y1="386" x2="775" y2="440" stroke="#6a1b9a" stroke-width="2"/>
+  <text x="782" y="418" fill="#6a1b9a">1 : N</text>
+
+  <!-- delivery_db -->
+  <rect x="940" y="75" width="280" height="470" rx="12" fill="#fff8f6" stroke="#f4511e" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="1080" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#bf360c">delivery_db</text>
+  <rect x="960" y="110" width="240" height="26" fill="#f4511e"/><text x="970" y="128" fill="#fff" font-weight="700">deliveries</text>
+  <rect x="960" y="136" width="240" height="330" fill="#fff" stroke="#f4511e"/>
+  <g><text x="970" y="156">PK  id  bigint</text><text x="970" y="176" fill="#c62828" font-weight="700">order_id (unique) ⇢ order-service</text><text x="970" y="196" fill="#c62828" font-weight="700">driver_id ⇢ customer-service</text><text x="970" y="216" fill="#6a1b9a">driver_name, driver_phone</text><text x="970" y="236" fill="#6a1b9a">customer_id, customer_name,</text><text x="970" y="256" fill="#6a1b9a">customer_phone  (from the order)</text><text x="970" y="276" fill="#6a1b9a">restaurant_owner_id,</text><text x="970" y="296" fill="#6a1b9a">restaurant_name, order_total</text><text x="970" y="316">status  PENDING | ASSIGNED |</text><text x="970" y="332">   PICKED_UP | DELIVERED | CANCELLED</text><text x="970" y="352">pickup_address</text><text x="970" y="372">delivery_address</text><text x="970" y="392">created_at, assigned_at</text><text x="970" y="412">picked_up_at, delivered_at</text></g>
+
+
+  <text x="160" y="525" text-anchor="middle" font-size="12" fill="#6a1b9a">purple = copied value (snapshot) so the</text>
+  <text x="160" y="542" text-anchor="middle" font-size="12" fill="#6a1b9a">service can answer without calling others</text>
+  <text x="160" y="559" text-anchor="middle" font-size="12" fill="#6a1b9a">(price at order time, who may view it)</text>
+</svg>

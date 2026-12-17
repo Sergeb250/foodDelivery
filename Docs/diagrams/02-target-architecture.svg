@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#455a64"/></marker>
+    <marker id="o" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#ef6c00"/></marker>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1565c0"/></marker>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#222">Target architecture: Food Delivery microservices</text>
+
+  <!-- client -->
+  <rect x="500" y="56" width="200" height="44" rx="8" fill="#eceff1" stroke="#607d8b"/>
+  <text x="600" y="84" text-anchor="middle" font-size="15">Client (Browser / Postman)</text>
+  <line x1="600" y1="100" x2="600" y2="134" stroke="#455a64" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- gateway -->
+  <rect x="330" y="136" width="540" height="78" rx="10" fill="#e8eaf6" stroke="#3949ab" stroke-width="2"/>
+  <text x="600" y="162" text-anchor="middle" font-size="17" font-weight="700" fill="#1a237e">API Gateway :8080  (Spring Cloud Gateway)</text>
+  <text x="600" y="184" text-anchor="middle" font-size="13">JWT check (401)  ·  Redis rate limiter (POST /api/orders)  ·  lb:// via Eureka  ·  circuit breakers</text>
+  <text x="600" y="203" text-anchor="middle" font-size="12" fill="#555">forwards the token (each service checks it too)  ·  /internal/** is not routed</text>
+
+  <!-- eureka -->
+  <rect x="940" y="136" width="220" height="78" rx="10" fill="#e0f2f1" stroke="#00897b" stroke-width="2"/>
+  <text x="1050" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#004d40">Eureka Server :8761</text>
+  <text x="1050" y="188" text-anchor="middle" font-size="13">service registry</text>
+  <line x1="870" y1="175" x2="938" y2="175" stroke="#00897b" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="1050" y="206" text-anchor="middle" font-size="12" fill="#00695c">every service registers here</text>
+
+  <!-- routes -->
+  <g stroke="#455a64" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M400,214 L160,300"/>
+    <path d="M520,214 L450,300"/>
+    <path d="M680,214 L750,300"/>
+    <path d="M800,214 L1040,300"/>
+  </g>
+  <g font-size="12" fill="#37474f">
+    <text x="215" y="240">/api/customers/**</text>
+    <text x="490" y="240" text-anchor="end">/api/restaurants/**</text>
+    <text x="712" y="240">/api/orders/**</text>
+    <text x="925" y="240">/api/deliveries/**</text>
+  </g>
+
+  <!-- services -->
+  <g font-size="13">
+    <rect x="60"  y="302" width="220" height="96" rx="10" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
+    <text x="170" y="330" text-anchor="middle" font-size="16" font-weight="700">customer-service</text>
+    <text x="170" y="350" text-anchor="middle">:8081</text>
+    <text x="170" y="370" text-anchor="middle">accounts, login, issues JWT</text>
+    <text x="170" y="388" text-anchor="middle">drivers are customers with role</text>
+
+    <rect x="340" y="302" width="220" height="96" rx="10" fill="#e8f5e9" stroke="#43a047" stroke-width="2"/>
+    <text x="450" y="330" text-anchor="middle" font-size="16" font-weight="700">restaurant-service</text>
+    <text x="450" y="350" text-anchor="middle">:8082</text>
+    <text x="450" y="370" text-anchor="middle">restaurants, menus, prices</text>
+
+    <rect x="640" y="302" width="220" height="96" rx="10" fill="#f3e5f5" stroke="#8e24aa" stroke-width="2"/>
+    <text x="750" y="330" text-anchor="middle" font-size="16" font-weight="700">order-service</text>
+    <text x="750" y="350" text-anchor="middle">:8083</text>
+    <text x="750" y="370" text-anchor="middle">place, track, cancel orders</text>
+
+    <rect x="920" y="302" width="220" height="96" rx="10" fill="#fbe9e7" stroke="#f4511e" stroke-width="2"/>
+    <text x="1030" y="330" text-anchor="middle" font-size="16" font-weight="700">delivery-service</text>
+    <text x="1030" y="350" text-anchor="middle">:8084</text>
+    <text x="1030" y="370" text-anchor="middle">assign drivers, track delivery</text>
+    <text x="1030" y="388" text-anchor="middle">notifications (log)</text>
+  </g>
+
+  <!-- feign sync calls -->
+  <g stroke="#1565c0" stroke-width="2" fill="none" marker-end="url(#b)">
+    <path d="M640,335 L562,335"/>
+    <path d="M690,398 C620,440 300,440 230,400"/>
+    <path d="M920,365 L862,365"/>
+    <path d="M1000,398 C900,465 300,465 190,400"/>
+  </g>
+  <g font-size="11" fill="#1565c0">
+    <text x="568" y="327">Feign: menu items</text>
+    <text x="560" y="418" text-anchor="middle">Feign: customer + address</text>
+    <text x="866" y="357">Feign:</text>
+    <text x="866" y="383">order</text>
+    <text x="860" y="440" text-anchor="middle">Feign: list drivers</text>
+  </g>
+
+  <!-- databases -->
+  <g font-size="13" font-weight="700">
+    <g>
+      <ellipse cx="170" cy="480" rx="70" ry="10" fill="#cfd8dc" stroke="#546e7a"/>
+      <rect x="100" y="480" width="140" height="40" fill="#cfd8dc"/>
+      <line x1="100" y1="480" x2="100" y2="520" stroke="#546e7a"/><line x1="240" y1="480" x2="240" y2="520" stroke="#546e7a"/>
+      <ellipse cx="170" cy="520" rx="70" ry="10" fill="#cfd8dc" stroke="#546e7a"/>
+      <text x="170" y="506" text-anchor="middle">customer_db</text>
+    </g>
+    <g>
+      <ellipse cx="450" cy="480" rx="70" ry="10" fill="#cfd8dc" stroke="#546e7a"/>
+      <rect x="380" y="480" width="140" height="40" fill="#cfd8dc"/>
+      <line x1="380" y1="480" x2="380" y2="520" stroke="#546e7a"/><line x1="520" y1="480" x2="520" y2="520" stroke="#546e7a"/>
+      <ellipse cx="450" cy="520" rx="70" ry="10" fill="#cfd8dc" stroke="#546e7a"/>
+      <text x="450" y="506" text-anchor="middle">restaurant_db</text>
+    </g>
+    <g>
+      <ellipse cx="750" cy="480" rx="70" ry="10" fill="#cfd8dc" stroke="#546e7a"/>
+      <rect x="680" y="480" width="140" height="40" fill="#cfd8dc"/>
+      <line x1="680" y1="480" x2="680" y2="520" stroke="#546e7a"/><line x1="820" y1="480" x2="820" y2="520" stroke="#546e7a"/>
+      <ellipse cx="750" cy="520" rx="70" ry="10" fill="#cfd8dc" stroke="#546e7a"/>
+      <text x="750" y="506" text-anchor="middle">order_db</text>
+    </g>
+    <g>
+      <ellipse cx="1030" cy="480" rx="70" ry="10" fill="#cfd8dc" stroke="#546e7a"/>
+      <rect x="960" y="480" width="140" height="40" fill="#cfd8dc"/>
+      <line x1="960" y1="480" x2="960" y2="520" stroke="#546e7a"/><line x1="1100" y1="480" x2="1100" y2="520" stroke="#546e7a"/>
+      <ellipse cx="1030" cy="520" rx="70" ry="10" fill="#cfd8dc" stroke="#546e7a"/>
+      <text x="1030" y="506" text-anchor="middle">delivery_db</text>
+    </g>
+  </g>
+  <g stroke="#546e7a" stroke-width="2">
+    <line x1="170" y1="398" x2="170" y2="468"/>
+    <line x1="450" y1="398" x2="450" y2="468"/>
+    <line x1="750" y1="398" x2="750" y2="468"/>
+    <line x1="1030" y1="398" x2="1030" y2="468"/>
+  </g>
+  <text x="600" y="555" text-anchor="middle" font-size="12" fill="#555">One PostgreSQL container, four separate databases: a service only ever connects to its own</text>
+
+  <!-- rabbit -->
+  <rect x="330" y="600" width="540" height="110" rx="10" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/>
+  <text x="600" y="628" text-anchor="middle" font-size="17" font-weight="700" fill="#e65100">RabbitMQ :5672  (topic exchange food-delivery.events)</text>
+  <text x="600" y="652" text-anchor="middle" font-size="13">OrderPlacedEvent  ·  OrderCancelledEvent  ·  DeliveryStatusUpdatedEvent</text>
+  <text x="600" y="674" text-anchor="middle" font-size="13">dead letter exchange food-delivery.dlx → *.dlq queues</text>
+  <text x="600" y="696" text-anchor="middle" font-size="12" fill="#555">management UI :15672</text>
+
+  <g stroke="#ef6c00" stroke-width="2" fill="none">
+    <path d="M690,398 C670,480 650,540 640,598" marker-end="url(#o)"/>
+    <path d="M840,598 C880,520 960,450 1000,400" marker-end="url(#o)"/>
+    <path d="M1120,398 C1170,500 1150,660 872,680" marker-end="url(#o)"/>
+    <path d="M520,598 C540,520 600,450 660,400" marker-end="url(#o)" stroke-dasharray="6,4"/>
+  </g>
+  <g font-size="11" fill="#e65100">
+    <text x="652" y="588">publish Order*Event</text>
+    <text x="512" y="588" text-anchor="end">consume DeliveryStatusUpdated → order status</text>
+    <text x="905" y="560">consume Order*Event</text>
+    <text x="1190" y="728" text-anchor="end">publish DeliveryStatusUpdatedEvent</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12">
+    <line x1="60" y1="750" x2="100" y2="750" stroke="#455a64" stroke-width="2" marker-end="url(#a)"/><text x="108" y="754">HTTP routing</text>
+    <line x1="230" y1="750" x2="270" y2="750" stroke="#1565c0" stroke-width="2" marker-end="url(#b)"/><text x="278" y="754">sync REST (OpenFeign + Resilience4j circuit breaker)</text>
+    <line x1="640" y1="750" x2="680" y2="750" stroke="#ef6c00" stroke-width="2" marker-end="url(#o)"/><text x="688" y="754">async event (RabbitMQ)</text>
+    <line x1="860" y1="750" x2="900" y2="750" stroke="#00897b" stroke-width="2" stroke-dasharray="5,4"/><text x="908" y="754">Eureka registration / lookup</text>
+  </g>
+  <text x="600" y="786" text-anchor="middle" font-size="12" fill="#555">Docker Compose: postgres, rabbitmq, redis, eureka-server, api-gateway, 4 services. Only the gateway is public.</text>
+</svg>

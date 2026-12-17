@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="e" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#ef6c00"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker>
+    <marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#455a64"/></marker>
+  </defs>
+  <rect width="1200" height="740" fill="#ffffff"/>
+  <text x="600" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#222">RabbitMQ topology with dead letter queues, and circuit breaker states</text>
+
+  <!-- publishers -->
+  <rect x="30" y="90" width="170" height="60" rx="8" fill="#f3e5f5" stroke="#8e24aa" stroke-width="2"/>
+  <text x="115" y="125" text-anchor="middle" font-weight="700">order-service</text>
+  <rect x="30" y="250" width="170" height="60" rx="8" fill="#fbe9e7" stroke="#f4511e" stroke-width="2"/>
+  <text x="115" y="285" text-anchor="middle" font-weight="700">delivery-service</text>
+
+  <!-- exchange -->
+  <polygon points="380,150 470,200 380,250 290,200" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/>
+  <text x="380" y="196" text-anchor="middle" font-weight="700" font-size="12">topic exchange</text>
+  <text x="380" y="212" text-anchor="middle" font-size="11">food-delivery.events</text>
+
+  <g stroke="#ef6c00" stroke-width="2" fill="none" marker-end="url(#e)">
+    <path d="M200,120 C250,120 280,160 320,180"/>
+    <path d="M200,280 C250,280 280,240 320,220"/>
+  </g>
+  <text x="205" y="105" font-size="11" fill="#e65100">order.placed / order.cancelled</text>
+  <text x="205" y="305" font-size="11" fill="#e65100">delivery.status-updated</text>
+
+  <!-- queues -->
+  <g font-size="12">
+    <rect x="560" y="90" width="260" height="40" rx="6" fill="#fff" stroke="#ef6c00"/><text x="572" y="115">delivery.order-placed</text>
+    <rect x="560" y="180" width="260" height="40" rx="6" fill="#fff" stroke="#ef6c00"/><text x="572" y="205">delivery.order-cancelled</text>
+    <rect x="560" y="270" width="260" height="40" rx="6" fill="#fff" stroke="#ef6c00"/><text x="572" y="295">order.delivery-status-updated</text>
+  </g>
+  <g stroke="#ef6c00" stroke-width="2" fill="none" marker-end="url(#e)">
+    <path d="M440,185 C500,150 520,110 558,110"/>
+    <path d="M470,200 L558,200"/>
+    <path d="M440,215 C500,250 520,290 558,290"/>
+  </g>
+  <g font-size="10" fill="#e65100">
+    <text x="470" y="140">order.placed</text>
+    <text x="478" y="193">order.cancelled</text>
+    <text x="470" y="270">delivery.status-updated</text>
+  </g>
+
+  <!-- consumers -->
+  <rect x="930" y="110" width="200" height="90" rx="8" fill="#fbe9e7" stroke="#f4511e" stroke-width="2"/>
+  <text x="1030" y="140" text-anchor="middle" font-weight="700">delivery-service</text>
+  <text x="1030" y="162" text-anchor="middle" font-size="12">create / cancel delivery</text>
+  <text x="1030" y="180" text-anchor="middle" font-size="12">(idempotent on order_id)</text>
+  <rect x="930" y="250" width="200" height="70" rx="8" fill="#f3e5f5" stroke="#8e24aa" stroke-width="2"/>
+  <text x="1030" y="280" text-anchor="middle" font-weight="700">order-service</text>
+  <text x="1030" y="300" text-anchor="middle" font-size="12">update order status</text>
+  <g stroke="#455a64" stroke-width="2" fill="none" marker-end="url(#g)">
+    <path d="M820,110 L928,140"/>
+    <path d="M820,200 L928,170"/>
+    <path d="M820,290 L928,285"/>
+  </g>
+
+  <!-- DLX -->
+  <polygon points="690,365 760,400 690,435 620,400" fill="#ffebee" stroke="#c62828" stroke-width="2"/>
+  <text x="690" y="397" text-anchor="middle" font-size="11" font-weight="700">DLX</text>
+  <text x="690" y="412" text-anchor="middle" font-size="10">food-delivery.dlx</text>
+  <path d="M840,135 C880,260 860,360 762,400" stroke="#c62828" stroke-width="2" fill="none" stroke-dasharray="6,4" marker-end="url(#r)"/>
+  <text x="845" y="345" text-anchor="end" font-size="11" fill="#c62828">rejected after 3 retries</text>
+  <g font-size="12">
+    <rect x="900" y="360" width="260" height="30" rx="6" fill="#fff" stroke="#c62828"/><text x="910" y="380">delivery.order-placed.dlq</text>
+    <rect x="900" y="395" width="260" height="30" rx="6" fill="#fff" stroke="#c62828"/><text x="910" y="415">delivery.order-cancelled.dlq</text>
+    <rect x="900" y="430" width="260" height="30" rx="6" fill="#fff" stroke="#c62828"/><text x="910" y="450">order.delivery-status-updated.dlq</text>
+  </g>
+  <path d="M760,400 L898,400" stroke="#c62828" stroke-width="2" fill="none" marker-end="url(#r)"/>
+  <text x="30" y="400" font-size="12" fill="#444">Every main queue declares x-dead-letter-exchange.</text>
+  <text x="30" y="418" font-size="12" fill="#444">A message that keeps failing is parked in its .dlq</text>
+  <text x="30" y="436" font-size="12" fill="#444">instead of blocking the queue or being lost.</text>
+
+  <line x1="30" y1="485" x2="1170" y2="485" stroke="#e0e0e0" stroke-width="2"/>
+
+  <!-- circuit breaker -->
+  <text x="600" y="515" text-anchor="middle" font-size="17" font-weight="700" fill="#222">Resilience4j circuit breaker on every Feign client and gateway route</text>
+  <circle cx="230" cy="610" r="60" fill="#e8f5e9" stroke="#43a047" stroke-width="3"/>
+  <text x="230" y="606" text-anchor="middle" font-weight="700">CLOSED</text><text x="230" y="624" text-anchor="middle" font-size="11">calls go through</text>
+  <circle cx="600" cy="610" r="60" fill="#ffebee" stroke="#c62828" stroke-width="3"/>
+  <text x="600" y="606" text-anchor="middle" font-weight="700">OPEN</text><text x="600" y="624" text-anchor="middle" font-size="11">fallback at once</text>
+  <circle cx="970" cy="610" r="60" fill="#fff8e1" stroke="#f9a825" stroke-width="3"/>
+  <text x="970" y="606" text-anchor="middle" font-weight="700">HALF-OPEN</text><text x="970" y="624" text-anchor="middle" font-size="11">a few trial calls</text>
+  <g stroke="#455a64" stroke-width="2" fill="none" marker-end="url(#g)">
+    <path d="M290,595 L538,595"/>
+    <path d="M660,595 L908,595"/>
+    <path d="M920,650 C800,700 400,700 280,650"/>
+    <path d="M920,575 C850,545 720,545 650,575"/>
+  </g>
+  <g font-size="11" fill="#37474f">
+    <text x="330" y="585">failure rate ≥ 50% of last 10 calls</text>
+    <text x="700" y="585">after 10 s wait</text>
+    <text x="520" y="700">trial calls succeed</text>
+    <text x="740" y="545">trial calls fail</text>
+  </g>
+  <text x="600" y="730" text-anchor="middle" font-size="12" fill="#555">State visible at /actuator/circuitbreakers and /actuator/health. Fallback → 503 "Restaurant service is unavailable, try again later" instead of a timeout.</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker>
+  </defs>
+  <rect width="1100" height="620" fill="#ffffff"/>
+  <text x="550" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#222">Before: the starter monolith (one JAR, one database)</text>
+
+  <!-- client -->
+  <rect x="470" y="60" width="160" height="44" rx="8" fill="#eceff1" stroke="#607d8b"/>
+  <text x="550" y="88" text-anchor="middle" font-size="15" fill="#222">Client / Postman</text>
+  <line x1="550" y1="104" x2="550" y2="138" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- monolith box -->
+  <rect x="60" y="140" width="980" height="330" rx="12" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <text x="80" y="166" font-size="16" font-weight="700" fill="#6d4c00">food-delivery-monolith  :8080   (Spring Boot, JWT security, one process)</text>
+
+  <g font-size="14">
+    <rect x="90"  y="190" width="200" height="110" rx="8" fill="#e3f2fd" stroke="#1e88e5"/>
+    <text x="190" y="215" text-anchor="middle" font-weight="700">Customer</text>
+    <text x="190" y="240" text-anchor="middle">CustomerController</text>
+    <text x="190" y="260" text-anchor="middle">CustomerService</text>
+    <text x="190" y="280" text-anchor="middle">register / login / JWT</text>
+
+    <rect x="320" y="190" width="200" height="110" rx="8" fill="#e8f5e9" stroke="#43a047"/>
+    <text x="420" y="215" text-anchor="middle" font-weight="700">Restaurant &amp; Menu</text>
+    <text x="420" y="240" text-anchor="middle">RestaurantController</text>
+    <text x="420" y="260" text-anchor="middle">RestaurantService</text>
+    <text x="420" y="280" text-anchor="middle">menu items, prices</text>
+
+    <rect x="550" y="190" width="200" height="110" rx="8" fill="#f3e5f5" stroke="#8e24aa"/>
+    <text x="650" y="215" text-anchor="middle" font-weight="700">Order</text>
+    <text x="650" y="240" text-anchor="middle">OrderController</text>
+    <text x="650" y="260" text-anchor="middle">OrderService</text>
+    <text x="650" y="280" text-anchor="middle">place / status / cancel</text>
+
+    <rect x="780" y="190" width="230" height="110" rx="8" fill="#fbe9e7" stroke="#f4511e"/>
+    <text x="895" y="215" text-anchor="middle" font-weight="700">Delivery &amp; Notification</text>
+    <text x="895" y="240" text-anchor="middle">DeliveryService</text>
+    <text x="895" y="260" text-anchor="middle">NotificationService</text>
+    <text x="895" y="280" text-anchor="middle">(sleeps 400 ms per message)</text>
+  </g>
+
+  <!-- in-process calls -->
+  <path d="M600,300 C560,350 470,350 430,302" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#r)"/>
+  <path d="M620,300 C560,380 260,380 200,302" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#r)"/>
+  <path d="M700,300 C740,350 820,350 860,302" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#r)"/>
+  <text x="550" y="400" text-anchor="middle" font-size="13" fill="#c62828">OrderService calls CustomerRepository, RestaurantRepository, MenuItemRepository</text>
+  <text x="550" y="418" text-anchor="middle" font-size="13" fill="#c62828">and DeliveryService + NotificationService in-process, inside the same transaction:</text>
+  <text x="550" y="436" text-anchor="middle" font-size="13" fill="#c62828">placing an order waits for delivery creation and ~1.2 s of notifications</text>
+
+  <!-- db -->
+  <line x1="550" y1="470" x2="550" y2="500" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <ellipse cx="550" cy="512" rx="170" ry="14" fill="#cfd8dc" stroke="#546e7a"/>
+  <rect x="380" y="512" width="340" height="60" fill="#cfd8dc" stroke="none"/>
+  <line x1="380" y1="512" x2="380" y2="572" stroke="#546e7a"/>
+  <line x1="720" y1="512" x2="720" y2="572" stroke="#546e7a"/>
+  <ellipse cx="550" cy="572" rx="170" ry="14" fill="#cfd8dc" stroke="#546e7a"/>
+  <text x="550" y="535" text-anchor="middle" font-size="15" font-weight="700">food_delivery_db (PostgreSQL)</text>
+  <text x="550" y="553" text-anchor="middle" font-size="12">customers, restaurants, menu_items, orders, order_items, deliveries</text>
+  <text x="550" y="606" text-anchor="middle" font-size="13" fill="#444">Foreign keys cross every domain (orders.customer_id, orders.restaurant_id, order_items.menu_item_id, deliveries.order_id, deliveries.driver_id)</text>
+</svg>
